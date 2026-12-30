@@ -2,7 +2,25 @@
 
 Checks a prompt for prompt-injection risks, gives it a risk score out of 100 and lists the flagged issues. Built in 24 hours by a team of two.
 
+## Screenshots
+
+Screenshots use sample data.
+
+**A risky prompt, analysed**
+
+![A risky prompt, analysed](docs/screenshots/results.png)
+
+**Entering a prompt**
+
+![Entering a prompt](docs/screenshots/analysed.png)
+
+**Home screen**
+
 ![Home screen](docs/screenshots/safeguard-home.png)
+
+## Demo
+
+[Watch the short demo video](docs/screenshots/demo.mp4)
 
 ## Built with
 
