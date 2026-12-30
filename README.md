@@ -20,7 +20,9 @@ Screenshots use sample data.
 
 ## Demo
 
-[Watch the short demo video](docs/screenshots/demo.mp4)
+![Demo](docs/screenshots/demo.gif)
+
+[Download the video (MP4)](docs/screenshots/demo.mp4)
 
 ## Built with
 
