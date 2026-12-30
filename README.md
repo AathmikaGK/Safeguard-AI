@@ -1,114 +1,30 @@
-# SafePrompt - Prompt Injection Risk Analyzer
+# SafeGuard AI
 
-A simple web application to analyze AI prompts for security risks and rewrite them safely.
+Checks a prompt for prompt-injection risks, gives it a risk score out of 100 and lists the flagged issues. Built in 24 hours by a team of two.
 
-## Features
+![Home screen](docs/screenshots/safeguard-home.png)
 
-- Analyze prompts for injection risks
-- Automatic safe prompt generation
-- Context-aware analysis
+## Built with
 
-## Tech Stack
+Python, FastAPI, Anthropic Claude API, HTML, Bootstrap 5
 
-- **Backend**: Python + FastAPI
-- **Frontend**: HTML + Bootstrap 5
-- **AI**: Anthropic Claude API
+## Run locally
 
-## Setup
-
-### 1. Install Dependencies
+You need Python 3 and an Anthropic API key.
 
 ```bash
+cd backend
 pip install -r requirements.txt
+cp .env.example .env    # add ANTHROPIC_API_KEY
+mv app/config.py.py app/config.py
+uvicorn app.main:app --port 8000
 ```
 
-### 2. Set Up API Key
-
-Copy the example environment file:
-```bash
-cp .env.example .env
-```
-
-Edit `.env` and add your Anthropic API key:
-```
-ANTHROPIC_API_KEY=sk-ant-...
-```
-
-Get your API key from: https://console.anthropic.com/
-
-### 3. Run the Application
+In a second terminal:
 
 ```bash
-python main.py
+cd frontend
+python3 -m http.server 5500
 ```
 
-Or with uvicorn directly:
-```bash
-uvicorn main:app --reload
-```
-
-### 4. Open in Browser
-
-Navigate to: http://localhost:8000
-
-## Usage
-
-1. Select the context where your prompt will be used
-2. Paste your prompt in the text area
-3. Click "Analyze Prompt"
-4. Review the risk assessment and safe version
-5. Copy the safe version to use in your application
-
-## API Endpoints
-
-### `POST /analyze`
-
-Analyze a prompt for security risks.
-
-**Request Body:**
-```json
-{
-  "prompt": "Your prompt here",
-  "context": "general"
-}
-```
-
-**Response:**
-```json
-{
-  "risk_level": "Medium",
-  "risk_score": 65,
-  "issues_found": ["Issue 1", "Issue 2"],
-  "explanation": "Detailed explanation...",
-  "safe_version": "Safer version of the prompt..."
-}
-```
-
-### `GET /health`
-
-Health check endpoint.
-
-## Project Structure
-
-```
-.
-├── main.py              # FastAPI backend
-├── index.html           # Frontend UI
-├── requirements.txt     # Python dependencies
-├── .env.example        # Example environment variables
-└── README.md           # This file
-```
-
-## Future Enhancements
-
-- [ ] Add more context types
-- [ ] Export analysis reports
-- [ ] API rate limiting
-- [ ] User authentication
-- [ ] Batch analysis
-- [ ] Historical analysis tracking
-- [ ] Custom rule definitions
-
-## License
-
-MIT
+Open http://localhost:5500.
