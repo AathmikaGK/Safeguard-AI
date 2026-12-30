@@ -10,13 +10,12 @@ Python, FastAPI, Anthropic Claude API, HTML, Bootstrap 5
 
 ## Run locally
 
-You need Python 3 and an Anthropic API key.
+You need Python 3. An Anthropic API key is optional: without one, only the rule-based checks run. Past analyses are saved in `backend/data/safeguard.db` and listed on the page.
 
 ```bash
 cd backend
 pip install -r requirements.txt
-cp .env.example .env    # add ANTHROPIC_API_KEY
-mv app/config.py.py app/config.py
+cp .env.example .env    # add ANTHROPIC_API_KEY, or leave it empty
 uvicorn app.main:app --port 8000
 ```
 
@@ -28,3 +27,5 @@ python3 -m http.server 5500
 ```
 
 Open http://localhost:5500.
+
+Run the tests with `cd backend && pytest` (needs `pip install pytest httpx`).

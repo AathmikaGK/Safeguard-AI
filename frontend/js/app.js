@@ -84,6 +84,7 @@ async function callAnalyzeApi(prompt, clarification) {
 
         const data = await response.json();
         displayResults(data, prompt);
+        loadHistory();
 
     } catch (error) {
         alert('Error analyzing prompt: ' + error.message);
@@ -192,3 +193,22 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+async function loadHistory() {
+    const list = document.getElementById('historyList');
+    try {
+        const response = await fetch(`${API_BASE_URL}/history`);
+        if (!response.ok) return;
+        const items = await response.json();
+        list.replaceChildren(...items.map(item => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item';
+            li.textContent = `${item.risk_level} · ${item.category} · ${item.prompt.slice(0, 80)}`;
+            return li;
+        }));
+        document.getElementById('historySection').hidden = items.length === 0;
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadHistory);

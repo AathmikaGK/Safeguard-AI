@@ -7,7 +7,8 @@ from app.models.schemas import (
     ClarifyResponse
 )
 from app.services.detector import HeuristicDetector
-from app.services.analyzer import ClaudeAnalyzer
+from app.services.analyser import ClaudeAnalyzer
+from app.services import history
 from app.services.clarifier import ClarificationService
 from app.config import settings
 
@@ -69,6 +70,13 @@ async def analyze_prompt(request: PromptRequest):
         heuristic_issues, heuristic_spans = detector.analyze(request.prompt)
         
         claude_result = analyzer.analyze(request.prompt, request.clarification)
+        if claude_result is None:
+            flagged = bool(heuristic_issues)
+            claude_result = {
+                "risk_level": "High" if flagged else "Low",
+                "category": "Prompt Injection" if flagged else "Benign",
+                "reasons": ["Rule-based check only: no Anthropic API key is set."],
+            }
 
         combined_reasons = (
             claude_result.get("reasons", []) +
@@ -96,12 +104,14 @@ async def analyze_prompt(request: PromptRequest):
         
         category = claude_result.get("category", "Benign")
         
-        return AnalysisResponse(
+        result = AnalysisResponse(
             risk_level=risk_level,
             category=category,
             reasons=combined_reasons,
             suspicious_phrases=dedup_phrases,
         )
+        history.save(request.prompt, result.model_dump())
+        return result
     
     except Exception as e:
         # Log the error 
@@ -110,6 +120,11 @@ async def analyze_prompt(request: PromptRequest):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e),
         )
+
+
+@router.get("/history", summary="Recent analyses")
+async def analysis_history():
+    return history.recent()
 
 
 @router.get("/health", summary="Health check endpoint")

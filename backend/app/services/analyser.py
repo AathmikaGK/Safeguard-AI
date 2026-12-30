@@ -12,10 +12,7 @@ class ClaudeAnalyzer:
     
     def __init__(self):
         api_key = settings.ANTHROPIC_API_KEY
-        if not api_key:
-            raise RuntimeError("ANTHROPIC_API_KEY environment variable is not set")
-        
-        self.client = Anthropic(api_key=api_key)
+        self.client = Anthropic(api_key=api_key) if api_key else None
         self.model = settings.CLAUDE_MODEL
         self.max_tokens = settings.CLAUDE_MAX_TOKENS
     
@@ -38,6 +35,9 @@ class ClaudeAnalyzer:
             json.JSONDecodeError: If Claude returns invalid JSON
             Exception: If API call fails
         """
+        if self.client is None:
+            return None
+
         system_prompt = self._build_system_prompt()
         user_content = self._build_user_content(prompt, clarification)
         
@@ -52,7 +52,7 @@ class ClaudeAnalyzer:
         )
         
         # Extract and clean the response
-        response_text = message.content[0].text.strip()
+        response_text = next(block.text for block in message.content if block.type == "text").strip()
         response_text = self._clean_json_response(response_text)
         
         # Parse JSON response
