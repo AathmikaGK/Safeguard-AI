@@ -1,6 +1,6 @@
 # SafeGuard AI
 
-Checks a prompt for prompt-injection risks, gives it a risk score out of 100 and lists the flagged issues. Built in 24 hours by a team of two.
+Checks a prompt for prompt-injection risks, rates the risk level and lists the flagged issues. Built in 24 hours by a team of two.
 
 ## Demo
 
