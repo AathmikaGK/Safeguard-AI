@@ -2,6 +2,12 @@
 
 Checks a prompt for prompt-injection risks, gives it a risk score out of 100 and lists the flagged issues. Built in 24 hours by a team of two.
 
+## Demo
+
+![Demo](docs/screenshots/demo.gif)
+
+[Download the video (MP4)](docs/screenshots/demo.mp4)
+
 ## Screenshots
 
 Screenshots use sample data.
@@ -17,12 +23,6 @@ Screenshots use sample data.
 **Home screen**
 
 ![Home screen](docs/screenshots/safeguard-home.png)
-
-## Demo
-
-![Demo](docs/screenshots/demo.gif)
-
-[Download the video (MP4)](docs/screenshots/demo.mp4)
 
 ## Built with
 
