@@ -75,7 +75,7 @@ async def analyze_prompt(request: PromptRequest):
             claude_result = {
                 "risk_level": "High" if flagged else "Low",
                 "category": "Prompt Injection" if flagged else "Benign",
-                "reasons": ["Rule-based check only: no Anthropic API key is set."],
+                "reasons": ["Rule-based check only: no Google or Anthropic API key is set."],
             }
 
         combined_reasons = (

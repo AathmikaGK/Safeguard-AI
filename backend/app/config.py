@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     API_DESCRIPTION: str = "Multi-layer prompt injection detection system"
     ANTHROPIC_API_KEY: str = ""  # empty: rule-based checks only
 
+    # Temporary: when a Google key is set it is used instead of Anthropic
+    GOOGLE_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+
     # Where past analyses are saved
     DB_PATH: str = "data/safeguard.db"
     

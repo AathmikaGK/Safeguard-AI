@@ -9,7 +9,7 @@ BACKEND = Path(__file__).resolve().parent.parent
 
 def run(db_path, code):
     """Run code in a fresh backend process, like a restarted server."""
-    env = {"PATH": os.environ["PATH"], "DB_PATH": str(db_path), "ANTHROPIC_API_KEY": ""}
+    env = {"PATH": os.environ["PATH"], "DB_PATH": str(db_path), "ANTHROPIC_API_KEY": "", "GOOGLE_API_KEY": ""}
     setup = "from fastapi.testclient import TestClient\nfrom app.main import app\nclient = TestClient(app)\n"
     result = subprocess.run([sys.executable, "-c", setup + code], cwd=BACKEND, env=env, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr

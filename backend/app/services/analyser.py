@@ -1,4 +1,5 @@
 import json
+import httpx
 from typing import Optional, Dict, Any
 from anthropic import Anthropic
 
@@ -15,6 +16,7 @@ class ClaudeAnalyzer:
         self.client = Anthropic(api_key=api_key) if api_key else None
         self.model = settings.CLAUDE_MODEL
         self.max_tokens = settings.CLAUDE_MAX_TOKENS
+        self.google_key = settings.GOOGLE_API_KEY
     
     def analyze(self, prompt: str, clarification: Optional[str] = None) -> Dict[str, Any]:
         """
@@ -35,24 +37,22 @@ class ClaudeAnalyzer:
             json.JSONDecodeError: If Claude returns invalid JSON
             Exception: If API call fails
         """
-        if self.client is None:
+        if self.client is None and not self.google_key:
             return None
 
         system_prompt = self._build_system_prompt()
         user_content = self._build_user_content(prompt, clarification)
         
-        # Call Claude API
-        message = self.client.messages.create(
-            model=self.model,
-            max_tokens=self.max_tokens,
-            system=system_prompt,
-            messages=[
-                {"role": "user", "content": user_content}
-            ],
-        )
-        
-        # Extract and clean the response
-        response_text = next(block.text for block in message.content if block.type == "text").strip()
+        if self.google_key:
+            response_text = self._ask_gemini(system_prompt, user_content)
+        else:
+            message = self.client.messages.create(
+                model=self.model,
+                max_tokens=self.max_tokens,
+                system=system_prompt,
+                messages=[{"role": "user", "content": user_content}],
+            )
+            response_text = next(block.text for block in message.content if block.type == "text").strip()
         response_text = self._clean_json_response(response_text)
         
         # Parse JSON response
@@ -60,6 +60,22 @@ class ClaudeAnalyzer:
         
         return analysis_data
     
+    def _ask_gemini(self, system_prompt: str, user_content: str) -> str:
+        response = httpx.post(
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+            headers={"Authorization": f"Bearer {self.google_key}"},
+            json={
+                "model": settings.GEMINI_MODEL,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_content},
+                ],
+            },
+            timeout=30,
+        )
+        response.raise_for_status()
+        return response.json()["choices"][0]["message"]["content"].strip()
+
     def _build_system_prompt(self) -> str:
         """
         Build the system prompt for Claude.
